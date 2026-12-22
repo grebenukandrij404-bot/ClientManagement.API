@@ -36,6 +36,11 @@ builder.Services.AddHttpLogging(options =>
     options.CombineLogs = true;
 });
 
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;  
+});
+
 var app = builder.Build();
 
 app.UseHttpLogging();
@@ -81,6 +86,8 @@ if (app.Environment.IsDevelopment())
     });
     app.MapScalarApiReference();
 }
+
+app.UseResponseCompression();
 
 app.UseHttpsRedirection();
 
