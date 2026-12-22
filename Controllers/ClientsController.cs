@@ -2,6 +2,7 @@ using ClientManagement.API.DTOs;
 using ClientManagement.API.Services;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Http.Timeouts;
 
 namespace ClientManagement.API.Controllers;
 
@@ -24,6 +25,14 @@ public class ClientsController : ControllerBase
         await validator.ValidateAndThrowAsync(query);
 
         return Ok(await _clientService.GetClientsAsync(query));
+    }
+
+    [HttpGet("slow")]
+    [RequestTimeout(2000)]
+    public async Task<IActionResult> Slow(CancellationToken ct)
+    {
+        await Task.Delay(5000, ct);
+        return Ok();
     }
 
     [HttpGet("{id:int}")]
