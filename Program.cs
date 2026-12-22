@@ -41,6 +41,8 @@ builder.Services.AddResponseCompression(options =>
     options.EnableForHttps = true;  
 });
 
+builder.Services.AddRequestTimeouts();
+
 var app = builder.Build();
 
 app.UseHttpLogging();
@@ -90,6 +92,8 @@ if (app.Environment.IsDevelopment())
 app.UseResponseCompression();
 
 app.UseHttpsRedirection();
+
+app.UseRequestTimeouts();
 
 app.UseAuthorization();
 
