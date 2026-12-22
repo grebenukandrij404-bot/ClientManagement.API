@@ -34,6 +34,32 @@ app.Map("/health", branch =>
     branch.Run(async context =>
         await context.Response.WriteAsJsonAsync(new { status = "ok" })));
 
+app.Use(async (context, next) =>
+{
+    if (app.Configuration.GetValue<bool>("Maintenance:Enabled"))
+    {
+        context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+        context.Response.Headers.RetryAfter = "60";
+
+        var problemDetailsService = context.RequestServices.GetRequiredService<IProblemDetailsService>();
+
+        await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
+        {
+            HttpContext = context,
+            ProblemDetails =
+            {
+                Status = StatusCodes.Status503ServiceUnavailable,
+                Title = "Service Unavailable",
+                Detail = "The service is under maintenance."
+            }
+        });
+
+        return;
+    }
+
+    await next(context);
+});
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
