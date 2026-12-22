@@ -30,6 +30,10 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 
+app.Map("/health", branch =>
+    branch.Run(async context =>
+        await context.Response.WriteAsJsonAsync(new { status = "ok" })));
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
